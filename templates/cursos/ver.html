@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}{{ curso.nombre }} - Sistema de Estudiantes y Cursos{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2 class="text-primary">
+            <i class="fas fa-book me-2"></i>{{ curso.nombre }}
+        </h2>
+        <p class="text-muted">Detalles del curso y estudiantes inscritos</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="btn-group" role="group">
+            <a href="{{ url_for('editar_curso_form', curso_id=curso.id) }}" class="btn btn-warning">
+                <i class="fas fa-edit me-1"></i>Editar
+            </a>
+            <a href="{{ url_for('crear_estudiante_form') }}" class="btn btn-success">
+                <i class="fas fa-user-plus me-1"></i>Agregar Estudiante
+            </a>
+            <a href="{{ url_for('cursos') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Volver
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Información del curso -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Información del Curso
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        {% if curso.descripcion %}
+                            <p class="card-text">{{ curso.descripcion }}</p>
+                        {% else %}
+                            <p class="text-muted">Sin descripción disponible.</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="border-end">
+                                    <h6 class="text-primary mb-1">{{ estudiantes|length }}</h6>
+                                    <small class="text-muted">Estudiante{{ 's' if estudiantes|length != 1 else '' }}</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <h6 class="text-success mb-1">{{ curso.fecha_creacion.strftime('%d/%m/%Y') }}</h6>
+                                <small class="text-muted">Creado</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de estudiantes -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-users me-2"></i>Estudiantes Inscritos ({{ estudiantes|length }})
+                    </h5>
+                    <a href="{{ url_for('crear_estudiante_form') }}" class="btn btn-light btn-sm">
+                        <i class="fas fa-user-plus me-1"></i>Agregar Estudiante
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if estudiantes %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th><i class="fas fa-user me-1"></i>Nombre Completo</th>
+                                    <th><i class="fas fa-envelope me-1"></i>Email</th>
+                                    <th><i class="fas fa-phone me-1"></i>Teléfono</th>
+                                    <th><i class="fas fa-calendar me-1"></i>Fecha Nacimiento</th>
+                                    <th><i class="fas fa-calendar-plus me-1"></i>Inscripción</th>
+                                    <th><i class="fas fa-cogs me-1"></i>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for estudiante in estudiantes %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                                {{ estudiante.nombre[0] }}{{ estudiante.apellido[0] }}
+                                            </div>
+                                            <div>
+                                                <strong>{{ estudiante.nombre }} {{ estudiante.apellido }}</strong>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <a href="mailto:{{ estudiante.email }}" class="text-decoration-none">
+                                            {{ estudiante.email }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        {% if estudiante.telefono %}
+                                            <a href="tel:{{ estudiante.telefono }}" class="text-decoration-none">
+                                                {{ estudiante.telefono }}
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted">No disponible</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if estudiante.fecha_nacimiento %}
+                                            {{ estudiante.fecha_nacimiento.strftime('%d/%m/%Y') }}
+                                        {% else %}
+                                            <span class="text-muted">No disponible</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ estudiante.fecha_inscripcion.strftime('%d/%m/%Y') }}</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ url_for('ver_estudiante', estudiante_id=estudiante.id) }}" 
+                                               class="btn btn-sm btn-outline-primary" 
+                                               title="Ver detalles">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ url_for('editar_estudiante_form', estudiante_id=estudiante.id) }}" 
+                                               class="btn btn-sm btn-outline-warning" 
+                                               title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-outline-danger" 
+                                                    title="Eliminar"
+                                                    onclick="confirmarEliminacionEstudiante({{ estudiante.id }}, '{{ estudiante.nombre }} {{ estudiante.apellido }}')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-user-slash fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No hay estudiantes inscritos</h5>
+                        <p class="text-muted">Este curso aún no tiene estudiantes registrados.</p>
+                        <a href="{{ url_for('crear_estudiante_form') }}" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-1"></i>Registrar Primer Estudiante
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmación para eliminar estudiante -->
+<div class="modal fade" id="modalEliminarEstudiante" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirmar Eliminación
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de que deseas eliminar al estudiante <strong id="nombreEstudiante"></strong>?</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Esta acción no se puede deshacer.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form id="formEliminarEstudiante" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-1"></i>Eliminar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmarEliminacionEstudiante(estudianteId, nombreEstudiante) {
+    document.getElementById('nombreEstudiante').textContent = nombreEstudiante;
+    document.getElementById('formEliminarEstudiante').action = '/estudiantes/' + estudianteId + '/eliminar';
+    
+    var modal = new bootstrap.Modal(document.getElementById('modalEliminarEstudiante'));
+    modal.show();
+}
+</script>
+{% endblock %}
